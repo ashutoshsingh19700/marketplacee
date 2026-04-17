@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Nexus Market — Premium digital assets, templates, UI kits, and more." />
+  <meta name="theme-color" content="#3dba4e" />
+  <title>Nexus Market — Premium Digital Assets</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/glass.css">
+</head>
+
+<body>
+
+  <!-- ══ TOAST CONTAINER ══════════════════════════════════════ -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+     HEADER
+═════════════════════════════════════════════════════════ -->
+  <header class="site-header" id="site-header">
+    <!-- Row 1: Logo + Search + Actions -->
+    <div class="header-top">
+      <div class="header-top-inner">
+        <a href="#" class="nav-logo" aria-label="Nexus Market home"
+          onclick="window.location.hash='';document.getElementById('dashboard-page').style.display='none';document.getElementById('main-content').style.display='';return false">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+
+        <div class="header-search" role="search">
+          <div class="search-cat-wrap">
+            <select id="search-cat-select" aria-label="Filter by category">
+              <option value="All">All Items</option>
+              <option value="UI Kits">UI Kits</option>
+              <option value="Templates">Templates</option>
+              <option value="WordPress">WordPress</option>
+              <option value="Fonts">Fonts</option>
+              <option value="Icons">Icons</option>
+              <option value="Graphics">Graphics</option>
+              <option value="Motion Graphics">Motion</option>
+              <option value="Audio">Audio</option>
+              <option value="Photography">Photos</option>
+            </select>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+          <div class="search-sep"></div>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <label for="search-input" class="sr-only">Search products</label>
+          <input type="search" id="search-input" placeholder="Search templates, UI kits, fonts…" autocomplete="off"
+            spellcheck="false" aria-label="Search" />
+          <button id="search-clear" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="header-actions">
+          <a href="#" class="hdr-link" onclick="Modals.open('modal-subscribe');return false">Pricing</a>
+          <a href="#" class="hdr-link" onclick="Dashboard.open('uploads');return false">Sell</a>
+          <a href="#" class="nav-cart" id="nav-cart-btn" aria-label="Shopping cart"
+            style="position:relative;display:flex;align-items:center;padding:6px 8px;color:var(--txt-2);transition:var(--ease);border-radius:var(--r-sm)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span id="cart-count"
+              style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1">0</span>
+          </a>
+          <!-- Dynamic user area -->
+          <div id="nav-user-area" style="display:contents"></div>
+          <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Category mega-nav -->
+    <nav class="cat-nav" id="cat-nav" role="navigation" aria-label="Category navigation">
+      <div class="cat-nav-inner">
+        <ul class="cat-nav-list" role="list">
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link">Gen AI <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByTag('ai');return false">AI Image Tools</a><a href="#"
+                onclick="filterByTag('ai');return false">AI Video Tools</a><a href="#"
+                onclick="filterByTag('audio');return false">AI Audio Tools</a><a href="#"
+                onclick="Modals.open('modal-subscribe');return false">Prompt Packs</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('Motion Graphics');return false">Video Templates
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByCategory('Motion Graphics');return false">After
+                Effects</a><a href="#" onclick="filterByCategory('Motion Graphics');return false">Premiere Pro</a><a
+                href="#" onclick="filterByTag('animation');return false">DaVinci Resolve</a><a href="#"
+                onclick="filterByCategory('Motion Graphics');return false">Motion Graphics</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('Graphics');return false">Graphics <svg
+                width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByTag('branding');return false">Logos &amp; Branding</a><a
+                href="#" onclick="filterByTag('social');return false">Social Media</a><a href="#"
+                onclick="filterByCategory('Graphics');return false">Presentations</a><a href="#"
+                onclick="filterByTag('print');return false">Print Templates</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('Audio');return false">Audio <svg width="10"
+                height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByTag('music');return false">Royalty-Free Music</a><a
+                href="#" onclick="filterByTag('sfx');return false">Sound Effects</a><a href="#"
+                onclick="filterByTag('audio');return false">Loops &amp; Stems</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('UI Kits');return false">Design Templates <svg
+                width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByCategory('UI Kits');return false">UI Kits</a><a href="#"
+                onclick="filterByTag('figma');return false">Wireframe Kits</a><a href="#"
+                onclick="filterByCategory('Icons');return false">Icon Packs</a><a href="#"
+                onclick="filterByTag('mockup');return false">Mockups</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('Photography');return false">Photos <svg
+                width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByCategory('Photography');return false">Stock Photos</a><a
+                href="#" onclick="filterByTag('lightroom');return false">Lightroom Presets</a><a href="#"
+                onclick="filterByTag('photography');return false">Photo Overlays</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('Fonts');return false">Fonts <svg width="10"
+                height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByTag('serif');return false">Serif</a><a href="#"
+                onclick="filterByTag('font');return false">Sans-Serif</a><a href="#"
+                onclick="filterByTag('editorial');return false">Display &amp; Decorative</a><a href="#"
+                onclick="filterByTag('font');return false">Script</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link" onclick="filterByCategory('WordPress');return false">Web <svg width="10"
+                height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="filterByCategory('WordPress');return false">WordPress Themes</a><a
+                href="#" onclick="filterByTag('dashboard');return false">Admin Templates</a><a href="#"
+                onclick="filterByCategory('Templates');return false">HTML Templates</a><a href="#"
+                onclick="filterByTag('mobile');return false">Mobile Apps</a></div>
+          </li>
+          <li class="cat-nav-item has-dd">
+            <a href="#" class="cat-nav-link">Resources <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg></a>
+            <div class="cat-dd"><a href="#" onclick="Dashboard.open('uploads');return false">Upload &amp; Sell</a><a
+                href="#" onclick="Dashboard.open('overview');return false">My Dashboard</a><a href="#"
+                onclick="Modals.open('modal-subscribe');return false">Pricing Plans</a></div>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════
+     MAIN CONTENT (marketplace)
+═════════════════════════════════════════════════════════ -->
+  <div id="main-content">
+    <main class="page-main">
+      <div class="page-layout">
+
+        <!-- ── Browse column ── -->
+        <section class="browse-col" aria-label="Product marketplace">
+
+          <div class="browse-header">
+            <div class="browse-title-row">
+              <h1 class="browse-title">Every type of asset, for any type of project</h1>
+              <span class="result-info"><span id="result-count">—</span> items</span>
+            </div>
+            <div id="category-bar" role="group" aria-label="Filter by category"></div>
+          </div>
+
+          <!-- Sort + View -->
+          <div class="sort-bar">
+            <label for="sort-select">Sort by:</label>
+            <select id="sort-select" aria-label="Sort products">
+              <option value="popular">Most Popular</option>
+              <option value="newest">Newest</option>
+              <option value="rating">Highest Rated</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+            <div class="view-toggle">
+              <button class="view-btn active" data-view="grid" title="Grid view" aria-label="Grid view">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                </svg>
+              </button>
+              <button class="view-btn" data-view="list" title="List view" aria-label="List view">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="product-grid" role="list" aria-label="Products"></div>
+
+        </section>
+
+        <!-- ── Subscription sidebar ── -->
+        <aside class="sub-sidebar" aria-label="Subscription offer">
+          <div class="sub-card">
+            <p class="sub-from">From</p>
+            <div class="sub-price-row">
+              <span class="sub-amount">₹1375</span>
+              <span class="sub-period">/month</span>
+            </div>
+            <ul class="sub-perks">
+              <li>
+                <span class="perk-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </span>
+                Unlimited downloads of 27M+ creative assets
+              </li>
+              <li>
+                <span class="perk-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon
+                      points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </span>
+                AI Tools: video, image, audio
+              </li>
+              <li>
+                <span class="perk-icon perk-check">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                Lifetime commercial license
+              </li>
+            </ul>
+            <button class="btn-subscribe" onclick="Modals.open('modal-subscribe')"
+              aria-label="Subscribe to Pro plan">Subscribe to download</button>
+            <p class="sub-note">Cancel anytime · No hidden fees</p>
+            <div class="sub-divider"></div>
+            <div class="sub-stats">
+              <div class="sub-stat"><strong>27M+</strong><span>Assets</span></div>
+              <div class="sub-stat"><strong>12k+</strong><span>Authors</span></div>
+              <div class="sub-stat"><strong>4.9★</strong><span>Rating</span></div>
+            </div>
+            <div class="sub-divider"></div>
+            <div class="sub-sell">
+              <h4>Sell your work</h4>
+              <p>Join 12,000+ creators and earn up to 70% royalties on every sale.</p>
+              <a href="#" class="btn-author-link" onclick="Dashboard.open('uploads');return false">Become an Author
+                →</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" aria-label="Site footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo">
+            <div class="logo-mark" aria-hidden="true">◈</div>Nexus Market
+          </a>
+          <p>The world's leading digital asset marketplace for designers, developers, and creative professionals.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Marketplace</h4>
+          <ul>
+            <li><a href="#" onclick="filterByCategory('UI Kits');return false">UI Kits</a></li>
+            <li><a href="#" onclick="filterByCategory('Templates');return false">Templates</a></li>
+            <li><a href="#" onclick="filterByCategory('WordPress');return false">WordPress</a></li>
+            <li><a href="#" onclick="filterByCategory('Fonts');return false">Fonts</a></li>
+            <li><a href="#" onclick="filterByCategory('Icons');return false">Icons</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="#" onclick="Modals.open('modal-auth');return false">Sign In</a></li>
+            <li><a href="#" onclick="Dashboard.open('overview');return false">Dashboard</a></li>
+            <li><a href="#" onclick="Modals.open('modal-subscribe');return false">Pricing</a></li>
+            <li><a href="#" onclick="Dashboard.open('uploads');return false">Sell Templates</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Nexus Market. All rights reserved.</span>
+        <span>Made with ♥ for creators worldwide · <a href="#" onclick="Modals.open('modal-auth');return false"
+            style="color:var(--accent-d)">Sign in</a> to get started</span>
+      </div>
+    </footer>
+  </div><!-- /#main-content -->
+
+  <!-- ════════════════════════════════════════════════════════
+     DASHBOARD PAGE
+═════════════════════════════════════════════════════════ -->
+  <div id="dashboard-page" style="display:none">
+    <div class="dashboard-page">
+      <div class="dashboard-layout">
+
+        <!-- Sidebar nav -->
+        <aside class="dash-sidebar">
+          <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px">
+            <button onclick="Dashboard.close()"
+              style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--txt-2);font-weight:500;padding:6px 10px;border-radius:var(--r-sm);transition:var(--ease);border:1px solid var(--border);background:var(--bg-white)"
+              onmouseover="this.style.background='var(--bg-hover)'"
+              onmouseout="this.style.background='var(--bg-white)'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              Back to Market
+            </button>
+          </div>
+          <nav class="dash-nav" aria-label="Dashboard navigation">
+            <button class="dash-nav-item" data-panel="overview" onclick="Dashboard.switchPanel('overview')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+              Overview
+            </button>
+            <button class="dash-nav-item" data-panel="downloads" onclick="Dashboard.switchPanel('downloads')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              My Downloads
+            </button>
+            <button class="dash-nav-item" data-panel="uploads" onclick="Dashboard.switchPanel('uploads')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Upload &amp; Sell
+            </button>
+            <button class="dash-nav-item" data-panel="profile" onclick="Dashboard.switchPanel('profile')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              Profile
+            </button>
+            <button class="dash-nav-item" data-panel="admin" onclick="Dashboard.switchPanel('admin')"
+              id="admin-nav-item" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M4.93 4.93l1.41 1.41M17.66 6.34l1.41 1.41M2 12h2M20 12h2M12 2v2M12 20v2" />
+              </svg>
+              Admin Panel
+            </button>
+          </nav>
+        </aside>
+
+        <!-- Dashboard content panels -->
+        <div class="dash-content">
+          <div class="dash-panel active" id="dash-overview"></div>
+          <div class="dash-panel" id="dash-downloads"></div>
+          <div class="dash-panel" id="dash-uploads"></div>
+          <div class="dash-panel" id="dash-profile"></div>
+          <div class="dash-panel" id="dash-admin"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+     MODAL: AUTH (Sign In / Register)
+═════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-auth" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal" style="max-width:440px">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Welcome to Nexus Market</h2>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login">Sign In</button>
+          <button class="auth-tab" data-tab="register">Create Account</button>
+        </div>
+
+        <!-- Login pane -->    
+        <div class="auth-pane" data-pane="login">
+          <div class="auth-form">
+            <div class="form-group">
+              <label for="login-email">Email address</label>
+              <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" />
+            </div>
+            <div id="login-error" class="form-error"></div>
+            <button class="btn-full btn-accent" id="btn-login">Sign In</button>
+            <div class="auth-divider">or continue with</div>
+            <div class="auth-social">
+              <button class="btn-social" onclick="demoLogin()">🚀 Demo Login</button>
+              <button class="btn-social" onclick="adminLogin()">🔑 Admin Login</button>
+            </div>
+            <p style="font-size:12px;color:var(--txt-m);text-align:center;margin-top:8px">
+              Demo: any email + password (6+ chars) · Admin: admin@nexus.com / admin123
+            </p>
+          </div>
+        </div>
+
+        <!-- Register pane -->
+        <div class="auth-pane" data-pane="register" style="display:none">
+          <div class="auth-form">
+            <div class="form-group">
+              <label for="reg-name">Full name</label>
+              <input type="text" id="reg-name" placeholder="Your name" autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email address</label>
+              <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <input type="password" id="reg-password" placeholder="Min. 6 characters" autocomplete="new-password" />
+            </div>
+            <div class="form-group">
+              <label for="reg-password2">Confirm password</label>
+              <input type="password" id="reg-password2" placeholder="Repeat password" autocomplete="new-password" />
+            </div>
+            <div id="reg-error" class="form-error"></div>
+            <button class="btn-full btn-accent" id="btn-register">Create Free Account</button>
+            <p style="font-size:11.5px;color:var(--txt-m);text-align:center;margin-top:6px">
+              By creating an account you agree to our Terms &amp; Privacy Policy.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+     MODAL: SUBSCRIBE / PRICING
+═════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-subscribe" role="dialog" aria-modal="true"
+    aria-labelledby="subscribe-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="subscribe-modal-title">Unlock Unlimited Downloads</h2>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="subscribe-modal-body">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+     MODAL: PREVIEW
+═════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-preview" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="modal modal-xl">
+      <div class="modal-header" style="padding-bottom:12px">
+        <h2 id="preview-modal-title" style="font-size:1.1rem">Live Preview</h2>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="padding-top:0" id="preview-modal-body">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+     MODAL: CHECKOUT / PAYMENT GATEWAY
+═════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+    <div class="modal modal-checkout-modal">
+      <div class="modal-header checkout-modal-header">
+        <div class="checkout-header-left">
+          <div class="checkout-logo-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h2 id="checkout-modal-title">Secure Checkout</h2>
+        </div>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="checkout-modal-body">
+        <!-- Populated by payment.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+     SCRIPTS
+═════════════════════════════════════════════════════════ -->
+  <script type="module" src="js/app.js"></script>
+  <script>
+    // Quick helpers exposed for inline onclick in nav dropdowns
+    function filterByCategory(cat) {
+      // Hide dashboard, show main
+      document.getElementById('dashboard-page').style.display = 'none';
+      document.getElementById('main-content').style.display = '';
+      // Wait for app to init then filter
+      const tryFilter = () => {
+        const pill = document.querySelector(`.cat-pill[data-cat="${cat}"]`);
+        if (pill) { pill.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        else setTimeout(tryFilter, 80);
+      };
+      tryFilter();
+    }
+
+    function filterByTag(tag) {
+      document.getElementById('dashboard-page').style.display = 'none';
+      document.getElementById('main-content').style.display = '';
+      const tryFilter = () => {
+        const input = document.getElementById('search-input');
+        if (input) {
+          input.value = tag;
+          input.dispatchEvent(new Event('input'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else setTimeout(tryFilter, 80);
+      };
+      tryFilter();
+    }
+
+    function demoLogin() {
+      document.getElementById('login-email').value = 'demo@nexus.com';
+      document.getElementById('login-password').value = 'demo123';
+      // Auto register if not exists
+      const users = JSON.parse(localStorage.getItem('nx_users') || '[]');
+      if (!users.find(u => u.email === 'demo@nexus.com')) {
+        document.getElementById('reg-name').value = 'Demo User';
+        document.getElementById('reg-email').value = 'demo@nexus.com';
+        document.getElementById('reg-password').value = 'demo123';
+        document.getElementById('reg-password2').value = 'demo123';
+        document.getElementById('btn-register').click();
+        return;
+      }
+      document.getElementById('btn-login').click();
+    }
+
+    function adminLogin() {
+      const users = JSON.parse(localStorage.getItem('nx_users') || '[]');
+      if (!users.find(u => u.email === 'admin@nexus.com')) {
+        document.getElementById('reg-name').value = 'Admin';
+        document.getElementById('reg-email').value = 'admin@nexus.com';
+        document.getElementById('reg-password').value = 'admin123';
+        document.getElementById('reg-password2').value = 'admin123';
+        // Switch to register tab
+        document.querySelector('.auth-tab[data-tab="register"]').click();
+        setTimeout(() => document.getElementById('btn-register').click(), 50);
+        return;
+      }
+      document.getElementById('login-email').value = 'admin@nexus.com';
+      document.getElementById('login-password').value = 'admin123';
+      document.getElementById('btn-login').click();
+    }
+
+    // Show admin panel link when user is admin
+    document.addEventListener('DOMContentLoaded', () => {
+      setInterval(() => {
+        const session = JSON.parse(localStorage.getItem('nx_session') || 'null');
+        const adminItem = document.getElementById('admin-nav-item');
+        if (adminItem) adminItem.style.display = session?.isAdmin ? '' : 'none';
+      }, 500);
+    });
+  </script>
+
+</body>
+
+</html>

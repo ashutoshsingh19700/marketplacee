@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="Nexus Market Dashboard"/>
+  <meta name="theme-color" content="#8B0000"/>
+  <title>Dashboard — Nexus Market</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/glass.css"/>
+  <script>window.__NX_CONFIG__={SUPABASE_URL:'',SUPABASE_ANON:'',RAZORPAY_KEY:''};</script>
+  <style>
+    /* Dashboard-specific overrides */
+    body { background: linear-gradient(135deg,#ffffff 0%,#ffe5e5 55%,#fff5f5 100%) fixed; }
+    .dash-page-wrap { max-width:1300px; margin:0 auto; padding:28px clamp(16px,3vw,32px) 60px; }
+    .dash-layout    { display:grid; grid-template-columns:220px 1fr; gap:24px; align-items:start; }
+    .dash-sidebar   { position:sticky; top:calc(64px + 46px + 16px); }
+    .back-btn       { display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#5a544d;padding:7px 12px;border:1.5px solid rgba(255,255,255,0.5);border-radius:8px;background:rgba(255,255,255,0.6);cursor:pointer;transition:all .3s;margin-bottom:14px;text-decoration:none }
+    .back-btn:hover { background:rgba(255,255,255,0.9);color:#8B0000;border-color:rgba(139,0,0,0.2) }
+    .dash-panel     { display:none }
+    .dash-panel.active { display:block }
+    .panel-title    { font-family:'DM Serif Display',Georgia,serif;font-size:1.5rem;color:#1a1714;margin-bottom:20px }
+    .dash-section   { background:rgba(255,255,255,0.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.45);border-radius:16px;padding:20px;margin-bottom:20px }
+    .dash-section h3{ font-size:13.5px;font-weight:700;color:#1a1714;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(139,0,0,0.08) }
+    .ov-grid        { display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px }
+    .ov-card        { background:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.5);border-radius:12px;padding:16px;text-align:center }
+    .ov-val         { font-family:'DM Serif Display',Georgia,serif;font-size:1.7rem;color:#1a1714;line-height:1 }
+    .ov-label       { font-size:11.5px;color:#9a948e;margin-top:4px }
+    .ov-card.red .ov-val { color:#8B0000 }
+    .ov-card.amber .ov-val { color:#d4842a }
+    table           { width:100%;border-collapse:collapse }
+    th              { text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9a948e;padding:0 8px 10px;border-bottom:1px solid rgba(139,0,0,0.08) }
+    td              { padding:10px 8px;font-size:13px;color:#5a544d;border-bottom:1px solid rgba(139,0,0,0.06);vertical-align:middle }
+    td:first-child  { color:#1a1714;font-weight:500 }
+    tr:last-child td{ border-bottom:none }
+    .status-pill    { display:inline-flex;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase }
+    .status-pending  { background:#fef3c7;color:#d97706 }
+    .status-approved,.status-paid,.status-delivered { background:#d1fae5;color:#065f46 }
+    .status-rejected { background:#fee2e2;color:#991b1b }
+    .status-free     { background:#f0ede8;color:#5a544d }
+    .status-pro      { background:linear-gradient(135deg,#8B0000,#ff4d4d);color:#fff }
+    .btn-sm-red      { padding:5px 12px;background:#8B0000;color:#fff;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .3s }
+    .btn-sm-red:hover{ background:#b22222 }
+    .btn-sm-outline  { padding:5px 12px;background:transparent;color:#5a544d;border:1.5px solid rgba(139,0,0,0.2);border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s }
+    .btn-sm-outline:hover{ background:rgba(139,0,0,0.05);color:#8B0000;border-color:#8B0000 }
+    .btn-approve     { padding:4px 10px;background:#8B0000;color:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:opacity .2s }
+    .btn-reject      { padding:4px 10px;background:#e53e3e;color:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:opacity .2s }
+    .form-group      { display:flex;flex-direction:column;gap:5px;margin-bottom:14px }
+    .form-group label{ font-size:12.5px;font-weight:600;color:#5a544d }
+    .form-group input,.form-group select,.form-group textarea { padding:10px 14px;border:1.5px solid rgba(139,0,0,0.15);border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:all .3s;background:rgba(255,255,255,0.8) }
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus { border-color:rgba(139,0,0,0.4);box-shadow:0 0 0 3px rgba(139,0,0,0.08) }
+    .form-row        { display:grid;grid-template-columns:1fr 1fr;gap:14px }
+    .upload-zone     { border:2px dashed rgba(139,0,0,0.3);border-radius:14px;padding:36px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(255,255,255,0.5) }
+    .upload-zone:hover,.upload-zone.dragover { border-color:#8B0000;background:rgba(139,0,0,0.04) }
+    .upload-zone h4  { font-size:15px;font-weight:600;color:#1a1714;margin-bottom:6px }
+    .upload-zone p   { font-size:13px;color:#9a948e }
+    .prog-bar        { height:4px;background:rgba(139,0,0,0.1);border-radius:2px;margin-top:12px;overflow:hidden }
+    .prog-bar-fill   { height:100%;background:#8B0000;border-radius:2px;transition:width .4s }
+    .profile-avatar  { width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid rgba(139,0,0,0.2) }
+    .form-error      { font-size:12px;color:#e53e3e;margin-top:4px }
+    .wishlist-grid   { display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px }
+    @media(max-width:900px){ .dash-layout{ grid-template-columns:1fr } .dash-sidebar{ position:static } }
+    @media(max-width:560px){ .form-row{ grid-template-columns:1fr } .ov-grid{ grid-template-columns:1fr 1fr } }
+  </style>
+</head>
+<body>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- HEADER (same structure as index) -->
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-top-inner">
+      <a href="index.html" class="nav-logo"><div class="logo-mark">◈</div>Nexus Market</a>
+      <div class="header-search" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" placeholder="Search templates…" style="flex:1;border:none;outline:none;background:transparent;font-size:14px;padding:0 12px" />
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="hdr-link">Marketplace</a>
+        <div id="nav-user-area" style="display:contents"></div>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="dash-page-wrap">
+  <div class="dash-layout">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <a href="index.html" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Market
+      </a>
+      <nav class="dash-nav" aria-label="Dashboard navigation">
+        <button class="dash-nav-item active" data-panel="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Overview
+        </button>
+        <button class="dash-nav-item" data-panel="downloads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          My Downloads
+        </button>
+        <button class="dash-nav-item" data-panel="orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Orders
+        </button>
+        <button class="dash-nav-item" data-panel="wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Wishlist
+        </button>
+        <button class="dash-nav-item" data-panel="uploads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload &amp; Sell
+        </button>
+        <button class="dash-nav-item" data-panel="payouts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Payouts
+        </button>
+        <button class="dash-nav-item" data-panel="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+        <button class="dash-nav-item" data-panel="admin" id="admin-nav" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M4.93 4.93l1.41 1.41M17.66 6.34l1.41 1.41M2 12h2M20 12h2M12 2v2M12 20v2"/></svg>
+          Admin Panel
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Panels -->
+    <div class="dash-content">
+
+      <!-- OVERVIEW -->
+      <div class="dash-panel active" id="dash-overview">
+        <h1 class="panel-title" id="overview-greeting">Welcome back 👋</h1>
+        <div class="ov-grid" id="overview-stats"></div>
+        <div class="dash-section">
+          <h3>Current Plan</h3>
+          <div id="overview-plan" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"></div>
+        </div>
+        <div class="dash-section">
+          <h3>Recent Downloads</h3>
+          <div id="overview-recent-dl"></div>
+        </div>
+      </div>
+
+      <!-- DOWNLOADS -->
+      <div class="dash-panel" id="dash-downloads">
+        <h1 class="panel-title">My Downloads</h1>
+        <div class="dash-section">
+          <h3>Download History</h3>
+          <div id="dl-list"></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="dash-panel" id="dash-orders">
+        <h1 class="panel-title">My Orders</h1>
+        <div class="dash-section">
+          <h3>Order History</h3>
+          <div id="orders-list"></div>
+        </div>
+      </div>
+
+      <!-- WISHLIST -->
+      <div class="dash-panel" id="dash-wishlist">
+        <h1 class="panel-title">My Wishlist</h1>
+        <div class="dash-section">
+          <h3>Saved Items</h3>
+          <div id="wishlist-grid" class="wishlist-grid"></div>
+        </div>
+      </div>
+
+      <!-- UPLOADS -->
+      <div class="dash-panel" id="dash-uploads">
+        <h1 class="panel-title">Upload &amp; Sell</h1>
+        <div class="dash-section" id="upload-form-section">
+          <h3>Submit New Template</h3>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="upload-file-input" multiple accept=".zip,.html,.css,.js,.figma,.sketch,.otf,.ttf,.woff2,.png,.jpg,.jpeg"/>
+            <div style="font-size:2.2rem;margin-bottom:10px">📁</div>
+            <h4>Drag &amp; drop files here</h4>
+            <p>ZIP, HTML, CSS, JS, Figma, fonts, images · Max 100MB</p>
+            <button class="btn-sm-red" style="margin-top:12px" onclick="document.getElementById('upload-file-input').click()">Browse Files</button>
+          </div>
+          <div id="upload-thumb-preview" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+          <div id="upload-meta-form" style="display:none;margin-top:18px">
+            <div class="form-row">
+              <div class="form-group"><label>Template Title *</label><input type="text" id="up-title" placeholder="e.g. Minimal Dashboard UI Kit"/></div>
+              <div class="form-group"><label>Category *</label>
+                <select id="up-category">
+                  <option value="">Select category…</option>
+                  <option value="1">UI Kits</option><option value="2">Templates</option>
+                  <option value="3">WordPress</option><option value="4">Fonts</option>
+                  <option value="5">Icons</option><option value="6">Graphics</option>
+                  <option value="7">Motion Graphics</option><option value="8">Audio</option>
+                  <option value="9">Photography</option><option value="10">3D Assets</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Price (USD) *</label><input type="number" id="up-price" min="0" step="0.01" placeholder="29.00"/></div>
+              <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="up-tags" placeholder="figma, ui kit, components"/></div>
+            </div>
+            <div class="form-group"><label>Description *</label><textarea id="up-desc" rows="3" placeholder="Describe your template in detail…"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Compatible With</label><input type="text" id="up-compatible" placeholder="e.g. Figma 2024+, All Browsers"/></div>
+              <div class="form-group"><label>Demo / Preview URL</label><input type="url" id="up-demo" placeholder="https://…"/></div>
+            </div>
+            <div class="prog-bar"><div class="prog-bar-fill" id="upload-prog" style="width:0%"></div></div>
+            <div id="upload-error" class="form-error" style="display:none"></div>
+            <button class="btn-sm-red" id="btn-submit-upload" style="margin-top:14px;padding:10px 24px;font-size:14px">Submit for Review</button>
+          </div>
+        </div>
+        <div class="dash-section">
+          <h3>My Submissions</h3>
+          <div id="my-uploads-list"></div>
+        </div>
+      </div>
+
+      <!-- PAYOUTS -->
+      <div class="dash-panel" id="dash-payouts">
+        <h1 class="panel-title">Payouts</h1>
+        <div class="dash-section">
+          <h3>Earnings Summary</h3>
+          <div id="payout-summary" class="ov-grid"></div>
+        </div>
+        <div class="dash-section">
+          <h3>Request Payout</h3>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <input type="number" id="payout-amount" min="10" placeholder="Amount ($)" style="padding:9px 14px;border:1.5px solid rgba(139,0,0,0.15);border-radius:8px;font-size:14px;width:160px;outline:none"/>
+            <button class="btn-sm-red" id="btn-request-payout">Request Payout</button>
+          </div>
+          <p style="font-size:12px;color:#9a948e;margin-top:8px">Minimum $10 · Processed within 3-5 business days</p>
+        </div>
+        <div class="dash-section">
+          <h3>Payout History</h3>
+          <div id="payout-history"></div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="dash-panel" id="dash-profile">
+        <h1 class="panel-title">Edit Profile</h1>
+        <div class="dash-section">
+          <h3>Personal Information</h3>
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+            <img id="profile-avatar-img" src="" alt="Avatar" class="profile-avatar"/>
+            <div>
+              <button class="btn-sm-outline" id="btn-change-avatar">Change Photo</button>
+              <input type="file" id="avatar-input" accept="image/*" style="display:none"/>
+              <p style="font-size:11.5px;color:#9a948e;margin-top:5px">JPG, PNG up to 2MB</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="prof-name"/></div>
+            <div class="form-group"><label>Email</label><input type="email" id="prof-email"/></div>
+          </div>
+          <div class="form-group"><label>Bio</label><textarea id="prof-bio" rows="3" placeholder="Tell buyers about yourself…"></textarea></div>
+          <div class="form-group"><label>Website</label><input type="url" id="prof-website" placeholder="https://…"/></div>
+          <div id="profile-msg" style="font-size:13px;margin-top:4px"></div>
+          <button class="btn-sm-red" id="btn-save-profile" style="margin-top:4px;padding:9px 20px">Save Changes</button>
+        </div>
+        <div class="dash-section">
+          <h3>Change Password</h3>
+          <div class="form-row">
+            <div class="form-group"><label>New Password</label><input type="password" id="pass-new" placeholder="Min. 6 characters"/></div>
+            <div class="form-group"><label>Confirm New Password</label><input type="password" id="pass-confirm"/></div>
+          </div>
+          <div id="pass-msg" style="font-size:13px;margin-top:4px"></div>
+          <button class="btn-sm-outline" id="btn-change-pass" style="margin-top:4px">Update Password</button>
+        </div>
+        <div class="dash-section">
+          <h3>Danger Zone</h3>
+          <p style="font-size:13px;color:#9a948e;margin-bottom:12px">Sign out of your account or delete all data.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-sm-outline" id="btn-signout">Sign Out</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="dash-panel" id="dash-admin">
+        <h1 class="panel-title">Admin Panel</h1>
+        <div class="ov-grid" id="admin-stats-grid" style="margin-bottom:20px"></div>
+        <div class="dash-section">
+          <h3>Pending Reviews</h3>
+          <div id="admin-pending"></div>
+        </div>
+        <div class="dash-section">
+          <h3>All Users</h3>
+          <div id="admin-users"></div>
+        </div>
+        <div class="dash-section">
+          <h3>Recent Orders</h3>
+          <div id="admin-orders"></div>
+        </div>
+      </div>
+
+    </div><!-- /.dash-content -->
+  </div><!-- /.dash-layout -->
+</div><!-- /.dash-page-wrap -->
+
+<!-- MODAL: SUBSCRIBE (same as index) -->
+<div class="modal-overlay" id="modal-subscribe" role="dialog" aria-modal="true">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2>Unlock Unlimited Downloads</h2>
+      <button class="modal-close">&#10005;</button>
+    </div>
+    <div class="modal-body" id="subscribe-modal-body"></div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase } from './js/services/supabase.js';
+import { initAuth, currentUser, userProfile, signOut, isAdmin, isSeller, isPro, requireAuth } from './js/services/auth.js';
+import {
+  getMyProducts, uploadProduct, moderateProduct, getPendingProducts,
+  getWishlist, getCategories
+} from './js/services/products.js';
+import {
+  getOrderHistory, getMyPayouts, requestPayout,
+  getAllUsers, getAllOrders, getAdminStats
+} from './js/services/orders.js';
+import { smartSubscribe } from './js/services/payments.js';
+import { sanitizeText, sanitizeTags, validateProductForm, validateFileUpload, validateImageFile } from './utils/validators.js';
+
+// ── Toast ────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span> ${DOMPurify.sanitize(msg,{ALLOWED_TAGS:[]})}`;
+  c.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3500);
+}
+
+// ── Modal engine ─────────────────────────────────────────────
+const Modals = {
+  open(id) { const el=document.getElementById(id); if(el){el.classList.add('open');document.body.style.overflow='hidden';} },
+  close(id) { const el=document.getElementById(id); if(el){el.classList.remove('open');document.body.style.overflow='';} },
+};
+document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if(e.target===ov) Modals.close(ov.id); }));
+document.querySelectorAll('.modal-close').forEach(btn => btn.addEventListener('click', () => { const ov=btn.closest('.modal-overlay'); if(ov) Modals.close(ov.id); }));
+
+// ── Nav setup ────────────────────────────────────────────────
+function renderNav() {
+  const el = document.getElementById('nav-user-area');
+  if (!el) return;
+  if (currentUser && userProfile) {
+    el.innerHTML = `<img src="${sanitizeText(userProfile.avatar_url)}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid rgba(139,0,0,0.3);cursor:pointer" title="${sanitizeText(userProfile.full_name)}" onclick="document.getElementById('btn-signout').click()" alt="Avatar" />`;
+  } else {
+    el.innerHTML = `<a href="index.html?auth=1" class="btn-nav-cta" style="background:#8B0000;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600">Sign In</a>`;
+  }
+}
+
+// ── Panel switching ──────────────────────────────────────────
+function switchPanel(name) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.dash-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`dash-${name}`)?.classList.add('active');
+  document.querySelector(`.dash-nav-item[data-panel="${name}"]`)?.classList.add('active');
+  renderPanel(name);
+  location.hash = name;
+}
+
+document.querySelectorAll('.dash-nav-item').forEach(btn => {
+  btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
+});
+
+// ── Panels ───────────────────────────────────────────────────
+async function renderPanel(name) {
+  if (name === 'overview')   renderOverview();
+  if (name === 'downloads')  renderDownloads();
+  if (name === 'orders')     renderOrders();
+  if (name === 'wishlist')   renderWishlist();
+  if (name === 'uploads')    renderUploads();
+  if (name === 'payouts')    renderPayouts();
+  if (name === 'profile')    renderProfile();
+  if (name === 'admin' && isAdmin()) renderAdmin();
+}
+
+async function renderOverview() {
+  if (!userProfile) return;
+  const u = userProfile;
+  document.getElementById('overview-greeting').textContent = `Welcome back, ${sanitizeText(u.full_name || 'Creator')} 👋`;
+  document.getElementById('overview-stats').innerHTML = `
+    <div class="ov-card red"><div class="ov-val">${u.downloads_this_month||0}</div><div class="ov-label">Downloads this month</div></div>
+    <div class="ov-card"><div class="ov-val">${isPro()?'∞':Math.max(0,3-(u.downloads_this_month||0))}</div><div class="ov-label">Remaining</div></div>
+    <div class="ov-card amber"><div class="ov-val">$${parseFloat(u.wallet_balance||0).toFixed(2)}</div><div class="ov-label">Wallet balance</div></div>
+    <div class="ov-card"><div class="ov-val">${u.sub_tier==='pro'?'Pro':'Free'}</div><div class="ov-label">Current plan</div></div>`;
+  document.getElementById('overview-plan').innerHTML = `
+    <span class="status-pill ${u.sub_tier==='pro'?'status-pro':'status-free'}">${u.sub_tier==='pro'?'★ Pro':'Free'}</span>
+    <span style="font-size:13px;color:#5a544d">${u.sub_tier==='pro'?'Unlimited downloads active':'3 downloads/month'}</span>
+    ${u.sub_tier!=='pro' ? `<button class="btn-sm-red" onclick="Modals.open('modal-subscribe')">Upgrade to Pro →</button>` : '<span style="font-size:12px;color:#065f46">✓ Active subscription</span>'}`;
+
+  // Recent downloads from Supabase
+  try {
+    const orders = await getOrderHistory(5);
+    document.getElementById('overview-recent-dl').innerHTML = orders.length
+      ? `<table><thead><tr><th>Template</th><th>Date</th><th>Amount</th></tr></thead><tbody>${
+          orders.map(o => `<tr><td>${sanitizeText(o.products_with_details?.title||'—')}</td><td>${new Date(o.created_at).toLocaleDateString()}</td><td>$${o.amount}</td></tr>`).join('')
+        }</tbody></table>`
+      : `<p style="color:#9a948e;font-size:13px">No downloads yet. <a href="index.html" style="color:#8B0000">Browse assets →</a></p>`;
+  } catch { document.getElementById('overview-recent-dl').innerHTML = '<p style="color:#9a948e;font-size:13px">No data available.</p>'; }
+}
+
+async function renderDownloads() {
+  try {
+    const orders = await getOrderHistory(100);
+    const paid = orders.filter(o => o.status === 'paid' || o.status === 'delivered');
+    document.getElementById('dl-list').innerHTML = paid.length
+      ? `<table><thead><tr><th>Template</th><th>Category</th><th>Date</th><th>Amount</th><th></th></tr></thead><tbody>${
+          paid.map(o => `<tr>
+            <td>${sanitizeText(o.products_with_details?.title||'—')}</td>
+            <td><span style="font-size:11px;color:#8B0000;font-weight:600">${sanitizeText(o.products_with_details?.category_name||'—')}</span></td>
+            <td>${new Date(o.created_at).toLocaleDateString()}</td>
+            <td>$${o.amount}</td>
+            <td><button class="btn-sm-red" onclick="triggerDownload('${o.product_id}')">↓ Download</button></td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : `<p style="color:#9a948e;font-size:13px">No purchases yet. <a href="index.html" style="color:#8B0000">Browse assets →</a></p>`;
+  } catch { document.getElementById('dl-list').innerHTML = '<p style="color:#9a948e;font-size:13px">Unable to load downloads.</p>'; }
+}
+
+async function renderOrders() {
+  try {
+    const orders = await getOrderHistory(100);
+    document.getElementById('orders-list').innerHTML = orders.length
+      ? `<table><thead><tr><th>Template</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${
+          orders.map(o => `<tr>
+            <td>${sanitizeText(o.products_with_details?.title||'—')}</td>
+            <td>$${o.amount}</td>
+            <td><span class="status-pill status-${o.status}">${o.status}</span></td>
+            <td>${new Date(o.created_at).toLocaleDateString()}</td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : `<p style="color:#9a948e;font-size:13px">No orders yet.</p>`;
+  } catch { document.getElementById('orders-list').innerHTML = '<p style="color:#9a948e;font-size:13px">Unable to load orders.</p>'; }
+}
+
+async function renderWishlist() {
+  try {
+    const items = await getWishlist();
+    const grid = document.getElementById('wishlist-grid');
+    if (!items.length) { grid.innerHTML = '<p style="color:#9a948e;font-size:13px">Your wishlist is empty.</p>'; return; }
+    grid.innerHTML = items.map(p => `
+      <div style="background:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.5);border-radius:12px;overflow:hidden">
+        <img src="${sanitizeText(p.thumbnail||p.preview_url||'')}" style="width:100%;aspect-ratio:16/10;object-fit:cover" alt="${sanitizeText(p.title)}"/>
+        <div style="padding:10px 12px">
+          <div style="font-size:13px;font-weight:600;color:#1a1714;margin-bottom:4px">${sanitizeText(p.title)}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:1rem;font-weight:700;color:#8B0000">${p.price>0?'$'+p.price:'Free'}</span>
+            <button class="btn-sm-red" onclick="window.location.href='product.html?id=${p.id}'">View</button>
+          </div>
+        </div>
+      </div>`).join('');
+  } catch { document.getElementById('wishlist-grid').innerHTML = '<p style="color:#9a948e;font-size:13px">Unable to load wishlist.</p>'; }
+}
+
+// ── UPLOAD FLOW ──────────────────────────────────────────────
+let uploadFiles = [];
+async function renderUploads() {
+  const zone = document.getElementById('upload-zone');
+  const input = document.getElementById('upload-file-input');
+  const thumbPrev = document.getElementById('upload-thumb-preview');
+  const metaForm = document.getElementById('upload-meta-form');
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFiles(Array.from(e.dataTransfer.files)); });
+  input.addEventListener('change', () => handleFiles(Array.from(input.files)));
+
+  function handleFiles(files) {
+    uploadFiles = files;
+    thumbPrev.innerHTML = files.map((f,i) => {
+      const isImg = f.type.startsWith('image/');
+      const src = isImg ? URL.createObjectURL(f) : `https://picsum.photos/seed/${i+10}/120/80`;
+      return `<div style="position:relative;width:100px;height:70px;border-radius:8px;overflow:hidden;border:1px solid rgba(139,0,0,0.15)">
+        <img src="${src}" style="width:100%;height:100%;object-fit:cover" alt="${sanitizeText(f.name)}"/>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.5);color:#fff;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sanitizeText(f.name)}</div>
+      </div>`;
+    }).join('');
+    if (files[0] && !document.getElementById('up-title').value) {
+      document.getElementById('up-title').value = files[0].name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    }
+    metaForm.style.display = 'block';
+  }
+
+  document.getElementById('btn-submit-upload')?.addEventListener('click', async () => {
+    const title = document.getElementById('up-title').value.trim();
+    const catId = document.getElementById('up-category').value;
+    const price = document.getElementById('up-price').value;
+    const tags  = document.getElementById('up-tags').value;
+    const desc  = document.getElementById('up-desc').value.trim();
+    const compat = document.getElementById('up-compatible').value.trim();
+    const errEl = document.getElementById('upload-error');
+
+    const v = validateProductForm({ title, price, categoryId: catId, description: desc });
+    if (!v.ok) { errEl.textContent = v.msg; errEl.style.display='block'; return; }
+
+    const mainFile = uploadFiles.find(f => !f.type.startsWith('image/')) || uploadFiles[0];
+    const thumbFile = uploadFiles.find(f => f.type.startsWith('image/'));
+
+    if (mainFile) {
+      const fv = validateFileUpload(mainFile);
+      if (!fv.ok) { errEl.textContent = fv.msg; errEl.style.display='block'; return; }
+    }
+
+    errEl.style.display='none';
+    const btn = document.getElementById('btn-submit-upload');
+    btn.textContent = 'Uploading…'; btn.disabled = true;
+
+    // Fake progress animation
+    let prog = 0;
+    const bar = document.getElementById('upload-prog');
+    const iv = setInterval(() => { prog = Math.min(prog+8+Math.random()*10, 92); if(bar) bar.style.width=prog+'%'; }, 150);
+
+    try {
+      await uploadProduct({
+        title, description: desc, price, categoryId: catId ? parseInt(catId) : null,
+        tags: sanitizeTags(tags), compatible: compat,
+        thumbnailFile: thumbFile || null,
+        mainFile: mainFile || null,
+        fileType: mainFile?.name.split('.').pop().toUpperCase(),
+      });
+      clearInterval(iv); if(bar) bar.style.width='100%';
+      toast('Template submitted for review! 🎉','success');
+      btn.textContent = 'Submit for Review'; btn.disabled = false;
+      document.getElementById('upload-meta-form').style.display='none';
+      document.getElementById('upload-thumb-preview').innerHTML='';
+      uploadFiles = [];
+      loadMyUploads();
+    } catch(err) {
+      clearInterval(iv); if(bar) bar.style.width='0%';
+      errEl.textContent = err.message; errEl.style.display='block';
+      btn.textContent = 'Submit for Review'; btn.disabled = false;
+      toast(err.message,'error');
+    }
+  });
+
+  loadMyUploads();
+}
+
+async function loadMyUploads() {
+  try {
+    const products = await getMyProducts();
+    document.getElementById('my-uploads-list').innerHTML = products.length
+      ? `<table><thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Status</th><th>Downloads</th></tr></thead><tbody>${
+          products.map(p => `<tr>
+            <td>${sanitizeText(p.title)}</td>
+            <td>${sanitizeText(p.category_name||'—')}</td>
+            <td>$${p.price}</td>
+            <td><span class="status-pill status-${p.status}">${p.status}</span></td>
+            <td>${p.downloads||0}</td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : '<p style="color:#9a948e;font-size:13px">No uploads yet. Submit your first template above!</p>';
+  } catch { document.getElementById('my-uploads-list').innerHTML = '<p style="color:#9a948e;font-size:13px">Unable to load uploads.</p>'; }
+}
+
+// ── PAYOUTS ──────────────────────────────────────────────────
+async function renderPayouts() {
+  const u = userProfile;
+  document.getElementById('payout-summary').innerHTML = `
+    <div class="ov-card red"><div class="ov-val">$${parseFloat(u?.wallet_balance||0).toFixed(2)}</div><div class="ov-label">Available balance</div></div>
+    <div class="ov-card"><div class="ov-val">—</div><div class="ov-label">Pending payout</div></div>`;
+
+  document.getElementById('btn-request-payout').onclick = async () => {
+    const amt = parseFloat(document.getElementById('payout-amount').value);
+    if (!amt || amt < 10) { toast('Minimum payout is $10','error'); return; }
+    try { await requestPayout(amt); toast('Payout request submitted!','success'); renderPayouts(); }
+    catch(e) { toast(e.message,'error'); }
+  };
+
+  try {
+    const payouts = await getMyPayouts();
+    document.getElementById('payout-history').innerHTML = payouts.length
+      ? `<table><thead><tr><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${
+          payouts.map(p => `<tr><td>$${p.amount}</td><td><span class="status-pill status-${p.status}">${p.status}</span></td><td>${new Date(p.created_at).toLocaleDateString()}</td></tr>`).join('')
+        }</tbody></table>`
+      : '<p style="color:#9a948e;font-size:13px">No payout requests yet.</p>';
+  } catch {}
+}
+
+// ── PROFILE ──────────────────────────────────────────────────
+function renderProfile() {
+  const u = userProfile;
+  if (!u) return;
+  document.getElementById('profile-avatar-img').src = u.avatar_url||'';
+  document.getElementById('prof-name').value    = u.full_name||'';
+  document.getElementById('prof-email').value   = u.email||'';
+  document.getElementById('prof-bio').value     = u.bio||'';
+  document.getElementById('prof-website').value = u.website||'';
+
+  document.getElementById('btn-save-profile').onclick = async () => {
+    const name  = document.getElementById('prof-name').value.trim();
+    const bio   = document.getElementById('prof-bio').value.trim();
+    const site  = document.getElementById('prof-website').value.trim();
+    const msg   = document.getElementById('profile-msg');
+    try {
+      const { updateProfile } = await import('./js/services/auth.js');
+      await updateProfile({ full_name: sanitizeText(name), bio: sanitizeText(bio), website: sanitizeText(site) });
+      msg.textContent = '✓ Profile saved!'; msg.style.color = '#065f46';
+      toast('Profile updated!','success');
+    } catch(e) { msg.textContent = e.message; msg.style.color = '#e53e3e'; }
+  };
+
+  document.getElementById('btn-change-avatar').onclick = () => document.getElementById('avatar-input').click();
+  document.getElementById('avatar-input').onchange = async function() {
+    if (!this.files[0]) return;
+    const v = validateImageFile(this.files[0]);
+    if (!v.ok) { toast(v.msg,'error'); return; }
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      document.getElementById('profile-avatar-img').src = e.target.result;
+      try {
+        const { uploadFile } = await import('./js/services/supabase.js');
+        const { updateProfile } = await import('./js/services/auth.js');
+        const path = `avatars/${currentUser.id}/${Date.now()}-${this.files[0].name}`;
+        const url = await uploadFile('thumbnails', path, this.files[0]);
+        await updateProfile({ avatar_url: url });
+        toast('Avatar updated!','success');
+      } catch(e) { toast(e.message,'error'); }
+    };
+    reader.readAsDataURL(this.files[0]);
+  };
+
+  document.getElementById('btn-change-pass').onclick = async () => {
+    const nw   = document.getElementById('pass-new').value;
+    const conf = document.getElementById('pass-confirm').value;
+    const msg  = document.getElementById('pass-msg');
+    if (nw.length < 6) { msg.textContent='Min. 6 characters'; msg.style.color='#e53e3e'; return; }
+    if (nw !== conf)   { msg.textContent='Passwords do not match'; msg.style.color='#e53e3e'; return; }
+    try {
+      const { error } = await supabase.auth.updateUser({ password: nw });
+      if (error) throw error;
+      msg.textContent='✓ Password updated!'; msg.style.color='#065f46';
+      toast('Password changed!','success');
+    } catch(e) { msg.textContent=e.message; msg.style.color='#e53e3e'; }
+  };
+
+  document.getElementById('btn-signout').onclick = async () => { await signOut(); location.href='index.html'; };
+}
+
+// ── ADMIN ────────────────────────────────────────────────────
+async function renderAdmin() {
+  try {
+    const stats = await getAdminStats();
+    if (stats) {
+      document.getElementById('admin-stats-grid').innerHTML = `
+        <div class="ov-card red"><div class="ov-val">${stats.total_users||0}</div><div class="ov-label">Total users</div></div>
+        <div class="ov-card"><div class="ov-val">${stats.pro_subscribers||0}</div><div class="ov-label">Pro subscribers</div></div>
+        <div class="ov-card amber"><div class="ov-val">${stats.pending_products||0}</div><div class="ov-label">Pending review</div></div>
+        <div class="ov-card"><div class="ov-val">$${parseFloat(stats.total_revenue||0).toFixed(0)}</div><div class="ov-label">Total revenue</div></div>`;
+    }
+
+    const pending = await getPendingProducts();
+    document.getElementById('admin-pending').innerHTML = pending.length
+      ? `<table><thead><tr><th>Title</th><th>Seller</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead><tbody>${
+          pending.map(p => `<tr>
+            <td>${sanitizeText(p.title)}</td>
+            <td>${sanitizeText(p.seller_name||'—')}</td>
+            <td>${sanitizeText(p.category_name||'—')}</td>
+            <td>$${p.price}</td>
+            <td style="display:flex;gap:6px">
+              <button class="btn-approve" onclick="adminModerate('${p.id}','approved')">Approve</button>
+              <button class="btn-reject" onclick="adminModerate('${p.id}','rejected')">Reject</button>
+            </td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : '<p style="color:#9a948e;font-size:13px">No pending submissions.</p>';
+
+    const users = await getAllUsers(50);
+    document.getElementById('admin-users').innerHTML = users.length
+      ? `<table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Plan</th><th>Joined</th></tr></thead><tbody>${
+          users.map(u => `<tr>
+            <td>${sanitizeText(u.full_name||'—')}</td>
+            <td style="font-size:12px;color:#9a948e">${sanitizeText(u.email)}</td>
+            <td><span class="status-pill status-${u.role==='admin'?'approved':'pending'}">${u.role}</span></td>
+            <td><span class="status-pill status-${u.sub_tier==='pro'?'pro':'free'}">${u.sub_tier||'free'}</span></td>
+            <td>${new Date(u.created_at).toLocaleDateString()}</td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : '<p style="color:#9a948e;font-size:13px">No users.</p>';
+
+    const orders = await getAllOrders(30);
+    document.getElementById('admin-orders').innerHTML = orders.length
+      ? `<table><thead><tr><th>Buyer</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${
+          orders.map(o => `<tr>
+            <td>${sanitizeText(o.users?.full_name||'—')}</td>
+            <td>${sanitizeText(o.products_with_details?.title||'—')}</td>
+            <td>$${o.amount}</td>
+            <td><span class="status-pill status-${o.status}">${o.status}</span></td>
+            <td>${new Date(o.created_at).toLocaleDateString()}</td>
+          </tr>`).join('')
+        }</tbody></table>`
+      : '<p style="color:#9a948e;font-size:13px">No orders.</p>';
+  } catch(e) { console.error('Admin render error:', e); }
+}
+
+window.adminModerate = async (id, status) => {
+  try { await moderateProduct(id, status); toast(`Product ${status}!`, status==='approved'?'success':'error'); renderAdmin(); }
+  catch(e) { toast(e.message,'error'); }
+};
+
+window.triggerDownload = async (productId) => {
+  try {
+    const { downloadProduct } = await import('./js/services/products.js');
+    const { signedUrl, title } = await downloadProduct(productId);
+    const a = document.createElement('a'); a.href=signedUrl; a.download=title; a.click();
+    toast('Download started!','success');
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// ── SUBSCRIBE MODAL ──────────────────────────────────────────
+function initSubscribeModal() {
+  const body = document.getElementById('subscribe-modal-body');
+  if (!body) return;
+  body.innerHTML = `
+    <p style="font-size:13.5px;color:#5a544d;margin-bottom:20px">Unlock unlimited downloads, AI tools, and a lifetime commercial license.</p>
+    <div class="plan-cards">
+      <div class="plan-card" data-plan="free" style="background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,0.5);border-radius:14px;padding:20px;cursor:pointer;transition:all .3s">
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px">Free</div>
+        <div style="font-family:Georgia,serif;font-size:1.8rem;color:#1a1714">$0 <span style="font-size:13px;font-weight:400;color:#9a948e">forever</span></div>
+        <ul style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#5a544d;list-style:none">
+          <li>✓ 3 downloads/month</li><li>✓ Basic assets</li><li>✓ Community support</li>
+        </ul>
+      </div>
+      <div class="plan-card selected" data-plan="pro" style="background:rgba(139,0,0,0.05);backdrop-filter:blur(8px);border:2px solid #8B0000;border-radius:14px;padding:20px;cursor:pointer;transition:all .3s;position:relative">
+        <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#8B0000;color:#fff;font-size:10px;font-weight:700;padding:2px 12px;border-radius:99px;white-space:nowrap">Most Popular</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px;color:#8B0000">Pro ★</div>
+        <div style="font-family:Georgia,serif;font-size:1.8rem;color:#1a1714">$16.50 <span style="font-size:13px;font-weight:400;color:#9a948e">/month</span></div>
+        <ul style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#5a544d;list-style:none">
+          <li>✓ Unlimited downloads</li><li>✓ 27M+ premium assets</li><li>✓ AI Tools</li><li>✓ Commercial license</li><li>✓ Priority support</li>
+        </ul>
+      </div>
+    </div>
+    <button style="display:block;width:100%;padding:13px;background:#8B0000;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:16px;transition:all .3s" id="btn-sub-pay">Subscribe for $16.50/month</button>
+    <p style="font-size:11.5px;color:#9a948e;text-align:center;margin-top:8px">Cancel anytime · Secured by Razorpay</p>
+    <div id="sub-error" style="font-size:12px;color:#e53e3e;margin-top:8px;display:none"></div>`;
+
+  document.getElementById('btn-sub-pay')?.addEventListener('click', async () => {
+    if (!currentUser) { Modals.close('modal-subscribe'); location.href='index.html?auth=1'; return; }
+    const btn = document.getElementById('btn-sub-pay');
+    btn.textContent='Processing…'; btn.disabled=true;
+    await smartSubscribe(
+      () => { btn.textContent='Subscribe for $16.50/month'; btn.disabled=false; Modals.close('modal-subscribe'); toast('🎉 Welcome to Nexus Pro!','success'); renderPanel('overview'); },
+      (msg) => { btn.textContent='Subscribe for $16.50/month'; btn.disabled=false; document.getElementById('sub-error').textContent=msg; document.getElementById('sub-error').style.display='block'; }
+    );
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+async function init() {
+  await initAuth((user, profile) => {
+    renderNav();
+    document.getElementById('admin-nav').style.display = isAdmin() ? '' : 'none';
+  });
+
+  if (!currentUser) { location.href='index.html?auth=1'; return; }
+
+  initSubscribeModal();
+
+  // Route from hash
+  const hash = location.hash.slice(1);
+  if (hash && document.getElementById(`dash-${hash}`)) {
+    switchPanel(hash);
+  } else {
+    renderPanel('overview');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

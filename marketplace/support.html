@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support — Nexus Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .support-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: var(--max-width);
+      margin: 0 auto clamp(40px, 6vw, 70px);
+      padding: 0 var(--gutter);
+    }
+
+    .support-card {
+      padding: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: var(--transition);
+    }
+
+    .support-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+    .support-icon {
+      width: 48px; height: 48px;
+      background: var(--accent-dim);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(232,160,58,0.2);
+    }
+
+    .support-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+    .support-card p  { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 16px; }
+    .support-link    { font-size: 13px; color: var(--accent); font-weight: 600; transition: var(--transition); }
+    .support-link:hover { color: var(--accent-hover); text-decoration: underline; }
+
+    .faq-section {
+      max-width: 720px;
+      margin: 0 auto clamp(40px, 6vw, 70px);
+      padding: 0 var(--gutter);
+    }
+
+    .faq-section h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      padding: 18px 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: var(--transition);
+    }
+
+    .faq-q:hover { background: var(--bg-hover); }
+
+    .faq-chevron {
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      color: var(--text-muted);
+    }
+
+    .faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--accent); }
+
+    .faq-a {
+      display: none;
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      background: var(--bg-card);
+    }
+
+    .faq-item.open .faq-a { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="site-nav" role="navigation">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+        <ul class="nav-links" id="nav-links" role="list">
+          <li><a href="index.html"        class="nav-link">Home</a></li>
+          <li><a href="collections.html"  class="nav-link">Collections</a></li>
+          <li><a href="support.html"      class="nav-link active">Support</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="#" class="nav-cart" aria-label="Cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span id="cart-count">0</span>
+          </a>
+          <a href="#" class="btn-nav-cta">Start Selling</a>
+          <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <p class="hero-eyebrow" style="display:inline-flex; margin-bottom:20px;">We're here to help</p>
+      <h1 class="display-title">Support Center</h1>
+      <p style="color:var(--text-secondary); max-width:480px; margin:16px auto 0; font-size:1.02rem;">
+        Find answers, get help with your purchases, or reach our support team directly.
+      </p>
+    </section>
+
+    <!-- Support cards -->
+    <div class="support-grid">
+      <div class="support-card">
+        <div class="support-icon">📦</div>
+        <h3>Downloads & Licenses</h3>
+        <p>Having trouble downloading a purchase? Learn about file formats, license types, and how to access your items.</p>
+        <a href="#faq" class="support-link">View guide →</a>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">💳</div>
+        <h3>Billing & Payments</h3>
+        <p>Questions about charges, refunds, invoices, or payment methods? We've got everything you need here.</p>
+        <a href="#faq" class="support-link">View guide →</a>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">🎨</div>
+        <h3>Selling on Nexus</h3>
+        <p>Want to sell your work? Learn about submission guidelines, royalties, and how to set up your author profile.</p>
+        <a href="#faq" class="support-link">View guide →</a>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">✉️</div>
+        <h3>Contact Support</h3>
+        <p>Can't find your answer? Our support team is available Monday–Friday, 9am–6pm UTC, with 24hr response time.</p>
+        <a href="mailto:support@nexusmarket.com" class="support-link">Send a message →</a>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+      <h2>Frequently Asked Questions</h2>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          What licenses do items come with?
+          <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">All items on Nexus Market come with a Standard License, allowing use in one commercial end product. Extended Licenses are available for broader use cases such as resale or unlimited SaaS products.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          How do I download a purchased item?
+          <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">After purchase, go to your account Downloads page and click the Download button next to the item. Files are delivered as ZIP archives. You can re-download purchases at any time.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Can I get a refund?
+          <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">Due to the digital nature of our products, refunds are handled on a case-by-case basis. If an item is significantly different from its description, contact support within 14 days of purchase for review.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          How much do authors earn?
+          <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">Authors earn between 50% and 70% of each sale, depending on exclusivity status. Exclusive authors receive higher royalty rates and additional promotional benefits.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          What payment methods are accepted?
+          <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">We accept all major credit and debit cards (Visa, Mastercard, Amex), PayPal, and select regional payment methods depending on your location.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+        <p>The world's leading digital asset marketplace.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Marketplace</h4>
+        <ul><li><a href="#">UI Kits</a></li><li><a href="#">Templates</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul><li><a href="#">About</a></li><li><a href="#">Blog</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul><li><a href="support.html">Help Center</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Nexus Market. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Nav toggle
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+    toggle?.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+  </script>
+</body>
+</html>

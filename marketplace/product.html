@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Product detail — Nexus Market" />
+  <title>Product — Nexus Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+
+  <!-- ══ Navigation ══════════════════════════════════════════ -->
+  <header>
+    <nav class="site-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-inner">
+
+        <a href="index.html" class="nav-logo" aria-label="Nexus Market home">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+
+        <ul class="nav-links" id="nav-links" role="list">
+          <li><a href="index.html"        class="nav-link">Home</a></li>
+          <li><a href="collections.html"  class="nav-link">Collections</a></li>
+          <li><a href="support.html"      class="nav-link">Support</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="#" class="nav-cart" aria-label="Shopping cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span id="cart-count" aria-label="items in cart">0</span>
+          </a>
+          <a href="#" class="btn-upload-template btn-nav-cta">Upload Template</a>
+          <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Content injected by product-app.js -->
+    <div id="product-detail" aria-live="polite" aria-label="Product detail">
+      <!-- Loading state -->
+      <div class="detail-wrap" style="text-align:center; padding-top:80px; color:var(--text-muted);">
+        <div style="font-size:2rem; margin-bottom:16px;">◎</div>
+        <p>Loading product…</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ Footer ═══════════════════════════════════════════════ -->
+  <footer class="site-footer" aria-label="Site footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+        <p>The world's leading digital asset marketplace for designers, developers, and creative professionals.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Marketplace</h4>
+        <ul>
+          <li><a href="#">UI Kits</a></li>
+          <li><a href="#">Templates</a></li>
+          <li><a href="#">WordPress</a></li>
+          <li><a href="#">Fonts</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="support.html">Help Center</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Licenses</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Nexus Market. All rights reserved.</span>
+      <span>Made with care for creators worldwide.</span>
+    </div>
+  </footer>
+
+  <div id="cart-drawer"></div>
+  <div id="admin-modal"></div>
+
+  <script type="module" src="js/product-app.js"></script>
+  <script>
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+    toggle?.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.site-nav')) navLinks.classList.remove('open');
+    });
+  </script>
+
+</body>
+</html>

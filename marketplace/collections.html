@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections — Nexus Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 0 var(--gutter) clamp(40px, 6vw, 70px);
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .collection-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .collection-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+    .collection-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .collection-card:hover img { transform: scale(1.06); }
+
+    .collection-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 30%, transparent 80%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+
+    .collection-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .collection-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="site-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+        <ul class="nav-links" id="nav-links" role="list">
+          <li><a href="index.html"        class="nav-link">Home</a></li>
+          <li><a href="collections.html"  class="nav-link active">Collections</a></li>
+          <li><a href="support.html"      class="nav-link">Support</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="#" class="nav-cart" aria-label="Shopping cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span id="cart-count">0</span>
+          </a>
+          <a href="#" class="btn-nav-cta">Start Selling</a>
+          <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <p class="hero-eyebrow" style="display:inline-flex; margin-bottom:20px;">Curated by our editors</p>
+      <h1 class="display-title">Collections</h1>
+      <p style="color:var(--text-secondary); max-width:480px; margin:16px auto 0; font-size:1.02rem;">
+        Handpicked bundles of premium assets grouped by theme, use-case, and creative style.
+      </p>
+    </section>
+
+    <div class="collections-grid">
+      <a href="index.html?cat=UI+Kits" class="collection-card">
+        <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80" alt="UI Kits collection" />
+        <div class="collection-overlay">
+          <span class="collection-count">12 items</span>
+          <h2 class="collection-name">UI Kits</h2>
+        </div>
+      </a>
+      <a href="index.html?cat=Templates" class="collection-card">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80" alt="Templates collection" />
+        <div class="collection-overlay">
+          <span class="collection-count">28 items</span>
+          <h2 class="collection-name">Templates</h2>
+        </div>
+      </a>
+      <a href="index.html?cat=Motion+Graphics" class="collection-card">
+        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=600&q=80" alt="Motion Graphics collection" />
+        <div class="collection-overlay">
+          <span class="collection-count">9 items</span>
+          <h2 class="collection-name">Motion Graphics</h2>
+        </div>
+      </a>
+      <a href="index.html?cat=Fonts" class="collection-card">
+        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80" alt="Fonts collection" />
+        <div class="collection-overlay">
+          <span class="collection-count">45 items</span>
+          <h2 class="collection-name">Fonts & Typography</h2>
+        </div>
+      </a>
+      <a href="index.html?cat=Graphics" class="collection-card">
+        <img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=600&q=80" alt="Graphics collection" />
+        <div class="collection-overlay">
+          <span class="collection-count">61 items</span>
+          <h2 class="collection-name">Graphics & Branding</h2>
+        </div>
+      </a>
+      <a href="index.html?cat=Audio" class="collection-card">
+        <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&q=80" alt="Audio collection" />
+        <div class="collection-overlay">
+          <span class="collection-count">33 items</span>
+          <h2 class="collection-name">Audio & Sound FX</h2>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-mark" aria-hidden="true">◈</div>
+          Nexus Market
+        </a>
+        <p>The world's leading digital asset marketplace for designers, developers, and creative professionals.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Marketplace</h4>
+        <ul><li><a href="#">UI Kits</a></li><li><a href="#">Templates</a></li><li><a href="#">Fonts</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul><li><a href="support.html">Help Center</a></li><li><a href="#">Licenses</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Nexus Market. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+    toggle?.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+  </script>
+</body>
+</html>
